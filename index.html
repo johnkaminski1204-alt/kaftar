@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farsi with Kaftar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0fa3a3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kaftar">
+
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<style>
+/* Fonts are optional and local: drop the files in static/fonts/ (see README).
+   Without them the browser uses system fonts (Segoe UI and Tahoma both have Persian). */
+@font-face{font-family:"Vazirmatn";src:local("Vazirmatn"),url("static/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Nunito";src:local("Nunito"),url("static/fonts/Nunito.ttf") format("truetype");font-weight:200 1000;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1e24);--ink:light-dark(#14262c,#eef6f6);--mu:light-dark(#566a70,#9fb5b9);
+--card:light-dark(#f1f9f9,#173039);--line:light-dark(#d6e6e7,#2a4853);
+--tq:#0fa3a3;--tqd:#0a7a7a;--pm:#e5383b;--pmd:#a8202a;--sf:#ffb703;--sfd:#c98700;--bl:#2f7ae5;--bld:#1d55a8;
+--ok-ink:light-dark(#0a7a7a,#5fe0dd);--bad-ink:light-dark(#c0262b,#ff8a8c);--hint-ink:light-dark(#8a5a00,#ffd166);
+--hero:light-dark(#0fa3a3,#0b5e60);
+--fa:"Vazirmatn","Segoe UI","Tahoma","Noto Sans Arabic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.55 Nunito,"Avenir Next","Segoe UI Rounded","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:900}
+.fa{font-family:var(--fa);direction:rtl;unicode-bidi:isolate}
+.mu{color:var(--mu)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sf);outline-offset:3px}
+
+/* ---- top bar ---- */
+#top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(4vw,14px);background:var(--bg);border-bottom:2px solid var(--line)}
+#top .logo{font-weight:900;font-size:19px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.stat{display:flex;align-items:center;gap:5px;font-weight:900;padding:4px 10px;border-radius:99px;background:var(--card)}
+.stat svg{width:20px;height:20px}
+.stat.cold svg path{fill:#9fb5b9}
+.tog{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:12px;padding:3px 9px;min-height:36px;font-weight:900;font-size:13px;display:flex;align-items:center;gap:5px}
+.tog:active{transform:translateY(2px);border-bottom-width:2px}
+.tog[aria-pressed=false]{color:var(--mu);text-decoration:line-through}
+.tog svg{width:18px;height:18px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:4px 9px;font-weight:900;font-size:13px;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--tq);color:#fff}
+
+/* ---- home ---- */
+#hero{background:var(--hero);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px)}
+#hero .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+#hero h1{font-size:clamp(30px,5vw,46px)}
+.bubble{background:#fff;color:#14262c;border-radius:18px;padding:12px 16px;position:relative;font-weight:700;max-width:32em;margin-top:12px}
+.bubble:after{content:"";position:absolute;left:34px;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+.mascot{width:min(220px,60%);display:block;margin:12px 0 0}
+.panel{background:var(--bg);color:var(--ink);border-radius:20px;padding:16px 18px;margin-top:14px}
+.panel h3{font-size:17px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.goal{display:flex;align-items:center;gap:14px}
+.ring{width:64px;height:64px;flex:none}
+.quest{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0}
+.quest .pb{grid-column:1/-1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.quest .pb i{display:block;height:100%;background:var(--sf);border-radius:99px}
+.quest.done .pb i{background:var(--tq)}
+.quest small{color:var(--mu);font-weight:800}
+#path{display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 0}
+.node{display:flex;align-items:center;gap:14px;width:min(420px,100%)}
+.node:nth-child(4n+2){transform:translateX(36px)}.node:nth-child(4n){transform:translateX(-36px)}
+.node>button{flex:none;width:74px;height:70px;border-radius:50%;border:0;background:var(--sf);color:#3b2800;font-weight:900;font-size:22px;box-shadow:0 7px 0 var(--sfd);transition:transform .1s;position:relative}
+.node>button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--sfd)}
+.node.done>button{background:#fff;color:var(--tqd);box-shadow:0 7px 0 #0b6d6d}
+.node.lock>button{background:#7fc8c8;color:#0b5e60;box-shadow:0 7px 0 #5aa9a9}
+.node.cur>button{outline:4px solid #fff;outline-offset:4px}
+.node>button svg.prog{position:absolute;inset:-9px;width:92px;height:88px;pointer-events:none}
+.node .lb b{display:block;font-size:17px}
+.node .lb span{font-size:14px;opacity:.92;display:block}
+.node .lb .fa{font-size:15px;opacity:.85}
+.node .story{margin-top:4px;border:0;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;padding:3px 10px}
+.btn{border:0;border-radius:16px;padding:12px 22px;min-height:48px;font-weight:900;font-size:16px;background:var(--tq);color:#fff;box-shadow:0 5px 0 var(--tqd);letter-spacing:.02em;text-transform:uppercase}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--tqd)}
+.btn:disabled{background:var(--line);color:var(--mu);box-shadow:0 5px 0 var(--line);cursor:default;transform:none}
+.btn.red{background:var(--pm);box-shadow:0 5px 0 var(--pmd)}
+.btn.sun{background:var(--sf);color:#3b2800;box-shadow:0 5px 0 var(--sfd)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 2px var(--line) inset}
+.btn.wide{width:100%}
+#empty{max-width:640px;margin:40px auto;padding:0 16px;text-align:center}
+
+/* ---- lesson ---- */
+#L{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+#L.on{display:flex}
+#lt{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);max-width:780px;width:100%;margin:0 auto}
+#x{border:0;background:none;width:44px;height:44px;font-size:28px;color:var(--mu);flex:none}
+#bar{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--sf);border-radius:99px;transition:width .3s}
+#combo{font-weight:900;color:var(--sfd);font-size:15px;min-width:4.5em;text-align:right;white-space:nowrap}
+#combo.hot{color:var(--pm);animation:hop .4s}
+#tipBtn{border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:900;font-size:13px;padding:3px 8px}
+#lb{flex:1;overflow-y:auto;padding:6px max(4vw,16px) 24px}
+#lc{max-width:700px;margin:0 auto}
+#lf{border-top:2px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom,0px))}
+#lf .in{max-width:700px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#lf.ok{background:color-mix(in srgb,var(--tq) 18%,var(--bg));border-color:var(--tq)}
+#lf.hint{background:color-mix(in srgb,var(--sf) 22%,var(--bg));border-color:var(--sf)}
+#lf.bad{background:color-mix(in srgb,var(--pm) 14%,var(--bg));border-color:var(--pm)}
+#fb{flex:1 1 320px;font-size:15px}
+#fb h3{font-size:22px;display:flex;align-items:center;gap:8px}
+#lf.ok #fb h3{color:var(--ok-ink)}#lf.bad #fb h3{color:var(--bad-ink)}#lf.hint #fb h3{color:var(--hint-ink)}
+#fb .ans{font-size:22px;font-weight:800;margin:4px 0}
+#fb small{display:block;color:var(--mu);font-size:14px}
+#fb .note{margin-top:6px;background:var(--bg);border-radius:12px;padding:6px 10px;font-size:14px;border:2px solid var(--line)}
+.diff .ok{color:var(--ok-ink)}.diff .wrong{color:var(--bad-ink);text-decoration:line-through}.diff .missing{color:var(--hint-ink);border-bottom:3px dotted var(--sf)}
+.q{font-size:clamp(21px,3.4vw,27px);font-weight:900;margin:8px 0 14px}
+.kind{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--bl)}
+.kind .new{background:var(--sf);color:#3b2800;border-radius:8px;padding:1px 7px;margin-left:6px}
+.kind .rev{background:var(--bl);color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px}
+.ask{display:flex;gap:12px;align-items:flex-end;margin:4px 0 14px}
+.ask svg.kb{width:86px;flex:none}
+.say{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;flex:1}
+.say .fa.big{font-size:clamp(26px,5vw,36px);font-weight:700;line-height:1.7}
+.say .tl{color:var(--mu);font-weight:800;font-size:16px}
+.peek{border:0;background:none;color:var(--bl);font-weight:900;font-size:14px;padding:2px 0;text-decoration:underline dotted}
+.audio{display:flex;gap:8px;margin:6px 0 2px;flex-wrap:wrap}
+.play{border:0;border-radius:14px;background:var(--bl);color:#fff;box-shadow:0 4px 0 var(--bld);min-height:44px;min-width:56px;font-weight:900;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px 12px}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bld)}
+.play.slow{background:var(--card);color:var(--bld);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.play.big{width:96px;height:80px;border-radius:22px;font-size:15px}
+.play svg{width:22px;height:22px}
+.scene{font-size:14px;color:var(--mu);font-weight:800;margin-bottom:6px}
+.dlg{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.line{max-width:85%;background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 4px;padding:8px 12px}
+.line.me{align-self:flex-end;border-radius:18px 18px 4px 18px;background:color-mix(in srgb,var(--tq) 12%,var(--bg));border-color:color-mix(in srgb,var(--tq) 45%,var(--line))}
+.line b{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.line .fa{font-size:22px;display:block}
+.opts{display:grid;gap:10px}
+.opts.grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{text-align:left;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:16px;padding:12px 16px;min-height:54px;font-size:18px;font-weight:800;display:flex;gap:12px;align-items:center}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+.opt kbd{font:800 13px Nunito,sans-serif;border:2px solid var(--line);border-radius:8px;width:26px;height:26px;display:grid;place-items:center;color:var(--mu);flex:none}
+.opt .fa{font-size:24px;flex:1;text-align:right}
+.opt .shape{font-size:46px;line-height:1.2;flex:1;text-align:center}
+.opt[aria-pressed=true]{border-color:var(--bl);background:color-mix(in srgb,var(--bl) 10%,var(--bg));color:var(--bld)}
+.opt.right{border-color:var(--tq);background:color-mix(in srgb,var(--tq) 14%,var(--bg))}
+.opt.wrongpick{border-color:var(--pm);background:color-mix(in srgb,var(--pm) 10%,var(--bg))}
+.opt small{display:block;font-size:13px;color:var(--mu)}
+.slot{min-height:66px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:18px;direction:rtl;align-content:flex-start}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl}
+.tile{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:12px;padding:6px 14px;min-height:48px;font:700 21px/1.6 var(--fa);transition:transform .08s}
+.tile:active{transform:translateY(2px);border-bottom-width:2px}
+.tile.cv{background:color-mix(in srgb,var(--bl) 10%,var(--bg));border-color:color-mix(in srgb,var(--bl) 50%,var(--line))}
+.tile.cv:after{content:"compound verb";display:block;font:900 10px/1 Nunito,sans-serif;color:var(--bld);text-align:center;direction:ltr}
+.tile.used{visibility:hidden}
+.typing input{width:100%;font:600 24px/1.6 var(--fa);direction:rtl;border:2px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--card);color:var(--ink)}
+.kbd{display:flex;flex-direction:column;gap:6px;margin-top:10px;direction:rtl}
+.kbd div{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.kbd button{border:2px solid var(--line);border-bottom-width:4px;border-radius:10px;background:var(--bg);min-width:38px;min-height:42px;font:700 19px var(--fa)}
+.kbd button:active{transform:translateY(2px);border-bottom-width:2px}
+.kbd .wk{min-width:96px;font:900 13px Nunito,var(--fa)}
+.ez{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;direction:rtl;margin:22px 0;font:700 clamp(26px,5vw,36px)/1.6 var(--fa)}
+.gap{border:2px dashed var(--sf);border-radius:12px;background:var(--bg);min-width:58px;min-height:46px;font:900 17px Nunito,sans-serif;color:var(--sfd);direction:ltr;transition:transform .12s}
+.gap.e,.gap.ye{border-style:solid;background:color-mix(in srgb,var(--sf) 30%,var(--bg));color:#6b4500;transform:scale(1.06)}
+.gap.good{border-color:var(--tq);background:color-mix(in srgb,var(--tq) 20%,var(--bg));color:var(--ok-ink)}.gap.badg{border-color:var(--pm);background:color-mix(in srgb,var(--pm) 14%,var(--bg));color:var(--bad-ink)}
+.blank{display:inline-block;min-width:3.5em;border-bottom:4px dashed var(--sf);color:var(--sfd);text-align:center}
+.letter-big{font:700 clamp(70px,16vw,120px)/1.3 var(--fa);text-align:center;margin:6px 0}
+.forms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;direction:rtl;text-align:center}
+.forms div{background:var(--card);border-radius:12px;padding:4px}.forms .fa{font-size:30px;display:block}.forms small{font-size:11px;color:var(--mu);font-weight:900;direction:ltr;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--card);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:900}
+.end{text-align:center;padding-top:16px}
+.end .mascot{margin:0 auto;width:190px}
+.kpis{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.kpi{border:2px solid var(--sf);border-radius:16px;min-width:116px;overflow:hidden}
+.kpi div{background:var(--sf);color:#3b2800;font-weight:900;font-size:13px;padding:3px}
+.kpi b{display:block;font-size:26px;padding:8px}
+.kpi.tq{border-color:var(--tq)}.kpi.tq div{background:var(--tq);color:#fff}
+.kpi.bl{border-color:var(--bl)}.kpi.bl div{background:var(--bl);color:#fff}
+.teach{background:var(--card);border-radius:22px;padding:18px 20px;margin:8px 0 14px}
+.teach h2{font-size:clamp(22px,4vw,28px);margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:12px;font-weight:800;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+.hop{animation:hop .5s}.sad{animation:sad .6s}.pop{animation:pop .35s}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@keyframes sad{30%{transform:rotate(-8deg)}70%{transform:rotate(6deg)}}
+@keyframes pop{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.hop,.sad,.pop,#combo.hot{animation:none}#bar i{transition:none}}
+@media(max-width:820px){#hero .wrap{grid-template-columns:1fr}.mascot{width:160px}}
+@media(max-width:460px){.node:nth-child(n){transform:none}#top .logo span{display:none}.ask svg.kb{width:60px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="neck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ec4a0"/><stop offset="1" stop-color="#8a52d6"/></linearGradient>
+    <linearGradient id="bod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3afc2"/><stop offset="1" stop-color="#7d8aa1"/></linearGradient>
+    <symbol id="pigeon" viewBox="0 0 200 180">
+      <ellipse cx="105" cy="170" rx="62" ry="8" fill="#000" opacity=".15"/>
+      <path d="M150 112 L196 96 L190 132 Z" fill="#56637a"/>
+      <path d="M152 116 L196 104 L193 114 Z" fill="#3c475a"/>
+      <ellipse cx="108" cy="118" rx="64" ry="44" fill="url(#bod)"/>
+      <path d="M96 102 Q142 84 170 116 Q138 146 96 128 Z" fill="#6f7c94"/>
+      <path d="M118 108 Q138 104 152 116 M112 118 Q132 116 146 126" stroke="#38425a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="74" cy="92" rx="32" ry="30" fill="url(#neck)"/>
+      <circle cx="70" cy="60" r="30" fill="#9eaabe"/>
+      <path d="M44 48 Q60 32 84 36" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
+      <circle cx="61" cy="55" r="9" fill="#ff8c1a"/><circle cx="60" cy="55" r="4.5" fill="#111"/><circle cx="58.5" cy="53" r="1.6" fill="#fff"/>
+      <ellipse cx="47" cy="61" rx="5" ry="4" fill="#eef0f4"/>
+      <path d="M44 62 L26 70 L44 72 Z" fill="#2b2b33"/>
+      <ellipse cx="76" cy="72" rx="7" ry="4" fill="#ff8fa3" opacity=".6"/>
+      <path d="M96 158 v12 M88 170 h16 M120 158 v12 M112 170 h16" stroke="#e56b7d" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-snail" viewBox="0 0 24 24"><path d="M3 18h15a3 3 0 0 0 3-3V9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="11" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 12a2 2 0 1 0 2-2" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header id="top">
+  <b class="logo"><svg width="34" height="30" viewBox="0 0 200 180" aria-hidden="true"><use href="#pigeon"/></svg><span>Farsi with Kaftar</span></b>
+  <span class="stat" id="streakStat" title="Day streak"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 1-9z" fill="#ff7a1a"/></svg><span id="sStreak">0</span></span>
+  <span class="stat" title="Streak freezes"><svg viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M21 7 3 17" stroke="#2f7ae5" stroke-width="2.4" stroke-linecap="round"/></svg><span id="sFreeze">0</span></span>
+  <span class="stat" title="XP"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#ffb703"/><path d="M2 9h20M12 21 8 9l4-6 4 6z" stroke="#c98700" fill="none" stroke-width="1.3"/></svg><span id="sXp">0</span></span>
+  <span class="stat" title="Level"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" fill="#e5383b"/></svg><span id="sLv">1</span></span>
+  <div class="seg" role="group" aria-label="Register">
+    <button id="regSpoken" aria-pressed="true" title="Spoken Tehrani (mohâvere)">Spoken</button>
+    <button id="regFormal" aria-pressed="false" title="Formal, bookish (ketâbi)">Formal</button>
+  </div>
+  <button class="tog" id="trTog" aria-pressed="true" title="Romanization: Finglish (khoone) or scholarly (khune)">Finglish</button>
+  <button class="tog" id="sfxTog" aria-pressed="true" title="Sound effects"><svg><use href="#i-note"/></svg>SFX</button>
+  <button class="tog" id="voiceTog" aria-pressed="true" title="Phrase audio"><svg><use href="#i-voice"/></svg>Voice</button>
+</header>
+
+<main id="home">
+  <section id="hero">
+    <div class="wrap">
+      <div>
+        <h1 id="hello">Salâm!</h1>
+        <div class="bubble" id="heroSay">Loading…</div>
+        <svg class="mascot" id="heroBird" viewBox="0 0 200 180" role="img" aria-label="Kaftar the pigeon"><use href="#pigeon"/></svg>
+        <div class="panel">
+          <h3>Daily goal <span class="mu" id="goalTxt"></span></h3>
+          <div class="goal"><svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" stroke="var(--line)" stroke-width="9" fill="none"/><circle id="goalArc" cx="32" cy="32" r="26" stroke="var(--sf)" stroke-width="9" fill="none" stroke-linecap="round" transform="rotate(-90 32 32)" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg>
+            <div><div id="levelTxt" style="font-weight:900"></div><small class="mu" id="levelSub"></small></div></div>
+        </div>
+        <div class="panel"><h3>Today's quests</h3><div id="quests"></div></div>
+        <div class="panel" id="reviewPanel">
+          <h3>Fading words <span class="mu" id="dueTxt"></span></h3>
+          <p class="mu" style="margin:0 0 10px">Kaftar brings back what you're about to forget, right before you forget it.</p>
+          <button class="btn sun wide" id="reviewBtn">Practice</button>
+        </div>
+      </div>
+      <div><div id="path" aria-label="Units"></div></div>
+    </div>
+  </section>
+</main>
+<div id="empty" hidden><h2>Kaftar can't load the lessons</h2><p class="mu">On the computer, start it with <b>python app.py</b>, then reload. On the phone, open the app once while online so it can save the lessons.</p></div>
+
+<div id="L" role="dialog" aria-modal="true" aria-label="Lesson">
+  <div id="lt"><button id="x" aria-label="Quit lesson">×</button><div id="bar"><i></i></div><button id="tipBtn" hidden>Tip</button><span id="combo"></span></div>
+  <div id="lb"><div id="lc"></div></div>
+  <div id="lf"><div class="in"><div id="fb"></div><button class="btn" id="go" disabled>Check</button></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="cf"></canvas>
+
+<script src="engine.js"></script>
+<script src="shell.js"></script>
+<script>
+"use strict";
+/* ================================================================ helpers */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick = a => a[Math.random() * a.length | 0];
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* English text with Persian inside: isolate each Persian run so arrows and brackets stay put. */
+const mx = t => esc(t).replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\u200c\s\u00ab\u00bb]*[\u0600-\u06FF])?/g, m => `<bdi class="fa" lang="fa">${m}</bdi>`);
+const fa = (t, cls = "") => `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(t)}</span>`;
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+async function api(path, body) {
+  if (window.LocalAPI) return window.LocalAPI(path, body);   // phone build: no server
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) {} throw new Error(typeof d === "string" ? d : `Server error ${r.status}`); }
+  return r.json();
+}
+function anim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+/* ================================================================ state */
+const S = {dash: null, register: "spoken", translit: "finglish", sfx: true, voice: true};
+const LS = {get: (k, d) => { try { const v = localStorage.getItem("kaftar." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+            set: (k, v) => { try { localStorage.setItem("kaftar." + k, JSON.stringify(v)); } catch (e) {} }};
+S.sfx = LS.get("sfx", true); S.voice = LS.get("voice", true);
+
+/* Romanization: data uses scholarly ā/u/q; Kaftar's Finglish shows â/oo/gh (khoone, ghand). */
+function tr(s) {
+  if (!s) return "";
+  if (S.translit === "scholarly") return s;
+  return s.replace(/ā/g, "â").replace(/Ā/g, "Â").replace(/q/g, "gh").replace(/Q/g, "Gh")
+          .replace(/(^|[^o])u/g, "$1oo").replace(/(^|[^O])U/g, "$1Oo");
+}
+
+/* ================================================================ SoundFX
+   Web Audio synth, no files. Muted by the SFX toggle (localStorage + SQLite).
+   Every grading sound fades out any phrase audio first so they never overlap. */
+const SoundFX = (() => {
+  let ctx = null, master = null; const last = {};
+  function ensure() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function ok(kind, gapMs) { if (!S.sfx || !ensure()) return false; const t = performance.now(); if (last[kind] && t - last[kind] < gapMs) return false; last[kind] = t; return true; }
+  function tone({f = 440, f2 = null, type = "sine", at = 0, dur = 0.12, vol = 0.3, attack = 0.005, glide = null, lp = null}) {
+    const t0 = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + (glide ?? dur));
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    let node = o; o.connect(g);
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; g.connect(fl); node = fl; } else node = g;
+    node.connect(master); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  const semi = (f, n) => f * Math.pow(2, n / 12);
+  return {
+    unlock: ensure,
+    tap() { if (ok("tap", 30)) tone({f: 1320, type: "triangle", dur: 0.02, vol: 0.18, attack: 0.002}); },
+    snap() { if (ok("snap", 35)) tone({f: 220, f2: 440, type: "triangle", dur: 0.07, glide: 0.045, vol: 0.22}); },
+    correct(combo = 0) { if (!ok("grade", 120)) return; Voice.fadeStop(); const up = Math.min(combo, 8);
+      const base = semi(659.25, up); tone({f: base, dur: 0.14, vol: 0.22}); tone({f: semi(base, 4), at: 0.08, dur: 0.16, vol: 0.22});
+      if (combo >= 3) tone({f: semi(base, 7), at: 0.16, dur: 0.22, vol: 0.2}); },
+    hint() { if (!ok("grade", 120)) return; Voice.fadeStop(); tone({f: 587, type: "triangle", dur: 0.12, vol: 0.16}); tone({f: 494, type: "triangle", at: 0.1, dur: 0.16, vol: 0.14}); },
+    wrong() { if (!ok("grade", 120)) return; Voice.fadeStop(); tone({f: 150, f2: 120, type: "sine", dur: 0.14, vol: 0.28, lp: 600}); },
+    complete() { if (!ok("complete", 400)) return; Voice.fadeStop(); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({f, type: "triangle", at: i * 0.09, dur: 0.22, vol: 0.2})); },
+    levelup() { if (!ok("complete", 400)) return; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone({f, at: i * 0.07, dur: 0.25, vol: 0.18})); },
+  };
+})();
+document.addEventListener("pointerdown", () => SoundFX.unlock(), {once: true});
+
+/* ================================================================ Voice
+   Pre-rendered clips (generate_audio.py) at 1.0x or 0.75x. Placeholder clips are
+   silent, so those fall back to the browser's Persian voice if it has one. */
+const Voice = (() => {
+  let cur = null, fadeT = null;
+  function faVoice() { const vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; return vs.find(v => /^fa/i.test(v.lang)) || null; }
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+  function stopNow() { clearInterval(fadeT); if (cur) { cur.pause(); cur = null; } if (window.speechSynthesis) speechSynthesis.cancel(); }
+  return {
+    available(url, placeholder) { return !!(url && !placeholder) || !!faVoice(); },
+    play(url, {rate = 1, placeholder = false, text = ""} = {}) {
+      if (!S.voice) { toast("Voice is off (top bar)"); return; }
+      stopNow();
+      if (url && !placeholder) {
+        const a = new Audio(url); a.playbackRate = rate; a.preservesPitch = true; cur = a;
+        a.play().catch(() => toast("Couldn't play this clip"));
+        return;
+      }
+      const v = faVoice();
+      if (v && text) { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u); return; }
+      toast("No recording yet: run python generate_audio.py");
+    },
+    fadeStop() {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      if (!cur) return; const a = cur; cur = null; clearInterval(fadeT);
+      fadeT = setInterval(() => { a.volume = Math.max(0, a.volume - 0.2); if (a.volume <= 0.01) { a.pause(); clearInterval(fadeT); } }, 25);
+    },
+    stop: stopNow,
+  };
+})();
+function audioButtons(o, text, {big = false, slow = true} = {}) {
+  if (!S.voice) return "";
+  const url = o.audio_url, ph = o.audio_placeholder;
+  if (!Voice.available(url, ph)) return "";
+  const slowUrl = o.slow_audio_url;
+  const id = "a" + Math.random().toString(36).slice(2, 8);
+  AUD[id] = {url, ph, slowUrl, text};
+  return `<div class="audio"><button class="play${big ? " big" : ""}" data-aud="${id}" data-rate="1" title="Play (1.0x)"><svg><use href="#i-play"/></svg>1.0x</button>` +
+    (slow ? `<button class="play slow" data-aud="${id}" data-rate="0.75" title="Play slowly (0.75x)"><svg><use href="#i-snail"/></svg>0.75x</button>` : "") + `</div>`;
+}
+const AUD = {};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-aud]"); if (!b) return;
+  const a = AUD[b.dataset.aud], rate = +b.dataset.rate;
+  // A pre-rendered slow clip beats playbackRate when it exists.
+  if (rate < 1 && a.slowUrl && !a.ph) Voice.play(a.slowUrl, {rate: 1}); else Voice.play(a.url, {rate, placeholder: a.ph, text: a.text});
+});
+
+/* ================================================================ Kaftar's voice (effort-based, never mean) */
+const SAY = {
+  right: ["Âfarin!", "Damet garm!", "Pashmâm! Perfect.", "Ey val!", "Kheyli khoob!", "Jigar! Nailed it.", "Mâshâllâ!"],
+  combo: ["You're on fire!", "Ghorboonet beram, look at that combo!", "Nobody can stop you now."],
+  typo: ["So close! Just a spelling slip.", "Almost there: check the letters.", "Right idea, small typo."],
+  register: ["Correct, but that's the other register.", "Right words, different style."],
+  wrong: ["Na bâbâ! Every miss teaches me something too.", "Ey vây! You'll see this one again soon.", "Close-ish! Mistakes are how pigeons learn.", "Khâk be saram, tricky one! It'll come back at the end."],
+  start: ["Yallâ, let's go!", "Bezan berim!", "Ready? I am."],
+};
+function bird(mood) { const b = $("#lc .kb"); anim(b, mood === "sad" ? "sad" : "hop"); }
+
+/* ================================================================ top bar */
+function syncToggles() {
+  $("#regSpoken").setAttribute("aria-pressed", S.register === "spoken");
+  $("#regFormal").setAttribute("aria-pressed", S.register === "formal");
+  $("#trTog").textContent = S.translit === "finglish" ? "Finglish" : "Scholarly";
+  $("#sfxTog").setAttribute("aria-pressed", S.sfx); $("#voiceTog").setAttribute("aria-pressed", S.voice);
+}
+async function setAudio(key, val) {
+  S[key === "sound_effects_enabled" ? "sfx" : "voice"] = val; LS.set(key === "sound_effects_enabled" ? "sfx" : "voice", val);
+  if (!val && key === "voice_audio_enabled") Voice.stop();
+  syncToggles();
+  try { await api("/api/settings/audio", {[key]: val}); } catch (e) { toast("Saved here, but not in the database: " + e.message); }
+}
+$("#sfxTog").onclick = () => { setAudio("sound_effects_enabled", !S.sfx); SoundFX.tap(); };
+$("#voiceTog").onclick = () => setAudio("voice_audio_enabled", !S.voice);
+async function setSetting(key, val) { try { await api("/api/settings", {[key]: val}); } catch (e) { toast(e.message); } }
+$("#regSpoken").onclick = () => { S.register = "spoken"; syncToggles(); setSetting("preferred_register", "spoken"); SoundFX.tap(); toast("Spoken Tehrani: how people actually talk"); };
+$("#regFormal").onclick = () => { S.register = "formal"; syncToggles(); setSetting("preferred_register", "formal"); SoundFX.tap(); toast("Formal (ketâbi): writing, news, speeches"); };
+$("#trTog").onclick = () => { S.translit = S.translit === "finglish" ? "scholarly" : "finglish"; syncToggles(); setSetting("translit_style", S.translit); SoundFX.tap(); if (!$("#L").classList.contains("on")) renderHome(); };
+
+/* ================================================================ home */
+async function loadHome() {
+  try { S.dash = await api("/api/dashboard"); } catch (e) { $("#home").hidden = true; $("#empty").hidden = false; return; }
+  $("#home").hidden = false; $("#empty").hidden = true;
+  const st = S.dash.stats;
+  S.register = st.preferred_register; S.translit = st.translit_style;
+  // SQLite is the source of truth for audio settings; mirror it locally.
+  S.sfx = !!S.dash.sound_effects_enabled; S.voice = !!S.dash.voice_audio_enabled; LS.set("sfx", S.sfx); LS.set("voice", S.voice);
+  syncToggles(); renderStats(st); renderHome();
+}
+function renderStats(st) {
+  $("#sStreak").textContent = st.current_streak; $("#sXp").textContent = st.xp; $("#sLv").textContent = st.level; $("#sFreeze").textContent = st.streak_freezes;
+  $("#streakStat").classList.toggle("cold", st.streak_status !== "done_today");
+}
+function renderHome() {
+  const d = S.dash; if (!d) return; const st = d.stats;
+  const say = {
+    new: "Salâm! I'm Kaftar, a Tehran pigeon. We'll learn Farsi the way people really speak it. Tap the glowing circle.",
+    done_today: `Streak safe for today: ${st.current_streak} day${st.current_streak === 1 ? "" : "s"}. Damet garm! More practice still makes words stick.`,
+    pending: `One lesson keeps your ${st.current_streak}-day streak alive. Bezan berim!`,
+    frozen: `You missed a day, but a streak freeze will cover it when you practice today.`,
+    broken: "Welcome back! Streaks restart, words don't vanish. Let's warm up.",
+  }[st.streak_status] || "Salâm!";
+  $("#heroSay").textContent = say; anim($("#heroBird"), "hop");
+  const goal = Math.min(1, st.daily_xp_earned / st.daily_goal_xp);
+  $("#goalArc").setAttribute("stroke-dashoffset", (163.4 * (1 - goal)).toFixed(1));
+  $("#goalArc").setAttribute("stroke", goal >= 1 ? "var(--tq)" : "var(--sf)");
+  $("#goalTxt").textContent = `${st.daily_xp_earned} / ${st.daily_goal_xp} XP`;
+  $("#levelTxt").textContent = `Level ${st.level}`;
+  $("#levelSub").textContent = `${st.level_next_xp - st.xp} XP to level ${st.level + 1} · best combo ${st.best_combo}`;
+  $("#quests").innerHTML = d.quests.map(q => { const done = !!q.completed_at; const p = Math.min(1, q.progress / q.target);
+    return `<div class="quest${done ? " done" : ""}"><b>${done ? "✓ " : ""}${esc(q.title)}</b><small>${q.reward_xp ? "+" + q.reward_xp + " XP" : ""}${q.reward_freezes ? " +" + q.reward_freezes + " freeze" : ""}</small><div class="pb"><i style="width:${p * 100}%"></i></div></div>`; }).join("");
+  $("#dueTxt").textContent = d.overdue_count ? `${d.overdue_count} due` : (d.learned_count ? "all fresh" : "");
+  $("#reviewPanel").hidden = !d.learned_count;
+  $("#reviewBtn").textContent = d.overdue_count ? `Practice ${d.overdue_count} fading item${d.overdue_count === 1 ? "" : "s"}` : "Practice anyway";
+  const curIdx = Math.max(0, d.units.findIndex(u => u.current));
+  $("#path").innerHTML = d.units.map((u, i) => {
+    const done = u.progress >= 1, cur = u.current, lock = !done && !cur && i > curIdx;
+    const C = 2 * Math.PI * 40, prog = Math.round(u.progress * 100);
+    return `<div class="node${done ? " done" : ""}${cur ? " cur" : ""}${lock ? " lock" : ""}">
+      <button data-unit="${esc(u.slug)}" aria-label="${esc(u.title)}, ${prog}% seen">${done ? "✓" : i}
+        ${u.progress > 0 && !done ? `<svg class="prog" viewBox="0 0 92 88"><circle cx="46" cy="44" r="40" stroke="#fff" stroke-width="5" fill="none" stroke-dasharray="${(C * u.progress).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 46 44)" stroke-linecap="round"/></svg>` : ""}</button>
+      <div class="lb"><b>${esc(u.title)}</b>${fa(u.title_farsi)}<span>${esc(u.can_do || u.description)}</span>
+      ${u.stories ? `<button class="story" data-story="${esc(u.slug)}">Story${u.stories_done ? " ✓" : ""}</button>` : ""}</div></div>`;
+  }).join("");
+}
+$("#path").addEventListener("click", e => {
+  const s = e.target.closest("[data-story]"); if (s) { SoundFX.tap(); startLesson({unit: s.dataset.story, mode: "story"}); return; }
+  const b = e.target.closest("[data-unit]"); if (!b) return; SoundFX.tap();
+  if (b.parentElement.classList.contains("lock")) toast("Jumping ahead: earlier units still come back in reviews.");
+  startLesson({unit: b.dataset.unit});
+});
+$("#reviewBtn").onclick = () => { SoundFX.tap(); startLesson({mode: "review"}); };
+
+/* ================================================================ lesson engine */
+const Les = {items: [], i: 0, total: 0, correct: 0, answered: 0, combo: 0, bestCombo: 0, xp: 0, quests: [], levelUp: false, cur: null, state: "answer", answer: null, t0: 0, unit: null};
+async function startLesson({unit = null, mode = "mixed"} = {}) {
+  let L;
+  try { L = await api(`/api/lesson?${new URLSearchParams({...(unit ? {unit} : {}), mode, register: S.register})}`); }
+  catch (e) { toast(e.message); return; }
+  if (!L.items.length) { toast("Nothing to practice yet. Start a unit!"); return; }
+  Object.assign(Les, {items: L.items, i: 0, total: L.items.length, correct: 0, answered: 0, combo: 0, bestCombo: 0, xp: 0, quests: [], levelUp: false, unit: L.unit, mode, firstTry: 0});
+  $("#L").classList.add("on"); document.body.style.overflow = "hidden";
+  $("#tipBtn").hidden = !L.unit.grammar_note;
+  // Short explicit tip before a brand-new unit (whitepaper: explicit help where a rule is easy to say).
+  if (L.unit.progress === 0 && L.unit.grammar_note && mode === "mixed") showTip(true); else next();
+}
+function showTip(thenStart) {
+  const u = Les.unit;
+  $("#lc").innerHTML = `<div class="teach"><div class="kind">${esc(u.title)}</div><h2>Goal: ${esc(u.can_do || u.description)}</h2><p>${mx(u.grammar_note)}</p></div>
+    <div class="ask"><svg class="kb" viewBox="0 0 200 180"><use href="#pigeon"/></svg><div class="say">${esc(pick(SAY.start))}</div></div>`;
+  setFooter("", ""); setGo(thenStart ? "Start" : "Back to lesson", true, () => thenStart ? next() : renderItem());
+}
+$("#tipBtn").onclick = () => { if (Les.state === "answer") showTip(false); };
+$("#x").onclick = () => { if (Les.answered && !confirm("Quit this lesson? Answers so far are already saved.")) return; closeLesson(); };
+function closeLesson() { Voice.stop(); $("#L").classList.remove("on"); document.body.style.overflow = ""; loadHome(); }
+function progress() { $("#bar i").style.width = `${Math.min(100, Les.i / Math.max(1, Les.items.length) * 100)}%`; }
+function setCombo() { const c = $("#combo"); c.textContent = Les.combo >= 2 ? `${Les.combo}× combo` : ""; if (Les.combo >= 5) anim(c, "hot"); else c.classList.remove("hot"); }
+function next() {
+  progress(); setCombo();
+  if (Les.i >= Les.items.length) return finish();
+  Les.cur = Les.items[Les.i]; Les.answer = null; Les.state = "answer"; Les.t0 = performance.now();
+  renderItem();
+}
+function setFooter(cls, html) { const f = $("#lf"); f.className = cls; $("#fb").innerHTML = html; }
+function setGo(label, enabled, fn) { const g = $("#go"); g.textContent = label; g.disabled = !enabled; g.onclick = fn; g.className = "btn" + (Les.state === "feedback" && $("#lf").className === "bad" ? " red" : ""); }
+function answerReady(v) { Les.answer = v; $("#go").disabled = v === null || v === "" || (Array.isArray(v) && !v.length); }
+
+function header(it, kind) {
+  const tag = it._retry ? `<span class="rev">one more try</span>` : it.is_new ? `<span class="new">new</span>` : it.was_overdue ? `<span class="rev">review</span>` : "";
+  return `<div class="kind">${kind}${tag}</div>`;
+}
+function birdSays(inner) { return `<div class="ask"><svg class="kb" viewBox="0 0 200 180" aria-hidden="true"><use href="#pigeon"/></svg><div class="say">${inner}</div></div>`; }
+/* Scaffolding: 0 = vowels + transliteration, 1 = vowels, translit behind a tap, 2 = plain. */
+function farsiBlock(text, vowelized, translit, scaffold) {
+  const show = scaffold < 2 && vowelized ? vowelized : text;
+  const tl = translit ? (scaffold === 0 ? `<div class="tl">${esc(tr(translit))}</div>` : `<button class="peek" data-peek="${esc(tr(translit))}">Show pronunciation</button>`) : "";
+  return `${fa(show, "big")}${tl}`;
+}
+document.addEventListener("click", e => { const p = e.target.closest("[data-peek]"); if (!p) return; const d = document.createElement("div"); d.className = "tl"; d.textContent = p.dataset.peek; p.replaceWith(d); SoundFX.tap(); });
+
+function renderItem() {
+  const it = Les.cur; const lc = $("#lc"); setFooter("", ""); Les.state = "answer";
+  setGo("Check", false, check);
+  if (it.type === "letter" && it.is_new && !it._taught && !it._retry) return letterIntro(it);
+  const R = RENDER[it.type]; if (!R) { Les.i++; return next(); }
+  lc.innerHTML = R(it); BIND[it.type] && BIND[it.type](it);
+  lc.scrollTop = 0; $("#lb").scrollTop = 0;
+  if (["recognize", "dictation"].includes(it.type) && S.voice && it.audio_url && !it.audio_placeholder) setTimeout(() => Voice.play(it.audio_url), 250);
+}
+
+/* New letter: show it first (shape, sound, a familiar word), then test it. */
+function letterIntro(it) {
+  const l = it.letter;
+  $("#lc").innerHTML = header(it, l.kind === "letter" ? "New letter" : "New vowel mark") +
+    `<div class="letter-big fa">${esc(l.letter)}</div>` +
+    birdSays(`<b style="font-size:20px">${esc(l.name_translit)}</b> ${fa(l.name)}: sounds like “${esc(tr(l.sound))}”` +
+      (l.example_word ? `<div style="margin-top:6px">${fa(l.example_vowelized || l.example_word, "big")} <span class="tl">${esc(tr(l.example_translit))}: ${esc(l.example_english)}</span></div>` : "") +
+      audioButtons(it, l.example_vowelized || l.example_word, {slow: false}) +
+      (l.notes ? `<div class="mu" style="font-size:14px">${mx(l.notes)}</div>` : "")) +
+    (l.kind === "letter" ? `<div class="forms">${["isolated", "initial", "medial", "final"].map(p => `<div>${fa(l["form_" + p])}<small>${p}</small></div>`).join("")}</div>
+      <p class="mu" style="text-align:center">${l.connects_left ? "Joins the letter after it." : "Never joins the letter after it (one of the seven non-joiners)."}</p>` : "");
+  setGo("Got it", true, () => { it._taught = true; SoundFX.tap(); renderItem(); });
+}
+const RENDER = {
+  recognize: it => header(it, "What does this mean?") +
+    birdSays(farsiBlock(it.farsi, it.vowelized, it.translit, it.scaffold) + audioButtons(it, it.farsi)) +
+    choiceList(it.options.map(o => ({value: o, html: esc(o)}))),
+  dictation: it => header(it, "Type what you hear") + `<div class="ask"><svg class="kb" viewBox="0 0 200 180"><use href="#pigeon"/></svg>${audioButtons(it, "", {big: true}) || "<div class='say'>(audio missing)</div>"}</div>` + tileArea(it),
+  translate: it => header(it, "Say it in Farsi") + birdSays(`<b style="font-size:21px">${esc(it.english)}</b>` + hintTl(it)) + answerArea(it),
+  dialogue: it => header(it, "Your turn in the conversation") + dialogueCtx(it) + `<div class="q">${esc(it.english)}</div>` + hintTl(it) + answerArea(it),
+  register_swap: it => header(it, it.register === "spoken" ? "Say it the way people talk" : "Say it formally (ketâbi)") +
+    birdSays(`<small class="mu">${it.prompt_register === "formal" ? "Formal" : "Spoken"}:</small><br>${farsiBlock(it.prompt_farsi, it.prompt_vowelized, it.prompt_translit, it.scaffold)}` +
+      audioButtons({audio_url: it.prompt_audio_url, audio_placeholder: false, slow_audio_url: null}, it.prompt_farsi) + `<div class="mu" style="margin-top:4px">“${esc(it.english)}”</div>`) +
+    answerArea(it),
+  ezafe: it => header(it, "Glue the words: tap each gap") + birdSays(`<b>${esc(it.english)}</b><div class="mu" style="font-size:14px">Tap between words to add ezâfe: nothing → -e → -ye</div>`) +
+    `<div class="ez">${it.words.map((w, i) => fa(w) + (i < it.words.length - 1 ? `<button class="gap" data-gap="${i}" aria-label="gap ${i + 1}: none">·</button>` : "")).join("")}</div>`,
+  cloze: it => header(it, "Fill the verb") + birdSays(`${fa(it.farsi_blanked.replace("_____", "   "), "big")}<div class="mu">${esc(it.english)}</div><div class="chips"><span class="chip">${fa(it.verb)} ${esc(tr(it.verb_translit))}: ${esc(it.verb_english)}</span></div>`) +
+    (it.input === "typing" ? typingArea() : choiceList(it.options.map(o => ({value: o, html: fa(o)})))),
+  conjugate: it => header(it, "Conjugate") + birdSays(`<b style="font-size:20px">${fa(it.verb)} · ${esc(tr(it.verb_translit))}</b> <span class="mu">“${esc(it.verb_english)}”</span>
+      <div class="chips"><span class="chip">${esc(it.person_label)} ${fa(it.pronoun)} ${esc(tr(it.pronoun_translit))}</span><span class="chip">${esc(it.tense)}</span>${it.negative ? '<span class="chip">negative</span>' : ""}<span class="chip">${it.register}</span></div>`) +
+    (it.input === "typing" ? typingArea() : choiceList(it.options.map(o => ({value: o, html: fa(o)})), true)),
+  letter: it => it.mode === "shape_to_name"
+    ? header(it, "Which letter is this?") + `<div class="letter-big fa">${esc(it.letter["form_" + it.position])}</div><div class="mu" style="text-align:center">${it.letter.kind === "letter" ? esc(it.position) + " shape" : "short vowel mark"}</div>` +
+      choiceList(it.options.map(o => ({value: o.id, html: `<span>${esc(o.name_translit)} <small>sounds like “${esc(tr(o.sound))}”</small></span>`})), true)
+    : header(it, "Find the letter") + birdSays(`<b style="font-size:20px">${esc(it.letter.name_translit)}</b>: sounds like “${esc(tr(it.letter.sound))}”<div class="mu">${esc(it.position)} shape</div>`) +
+      choiceList(it.options.map(o => ({value: o.id, html: `<span class="shape fa">${esc(o.shape)}</span>`})), true),
+  minimal_pair: it => header(it, it.mode === "listen" ? "Which word do you hear?" : "Which word is this?") +
+    (it.mode === "listen" ? `<div class="ask"><svg class="kb" viewBox="0 0 200 180"><use href="#pigeon"/></svg>${audioButtons(it, "", {big: true})}</div>`
+                          : birdSays(`<b style="font-size:24px">${esc(tr(it.say))}</b><div class="mu">${mx(it.contrast)}</div>`)) +
+    choiceList(it.options.map(o => ({value: o.key, html: `${fa(o.word)}<small>${esc(o.english)}</small>`})), true),
+  story: it => storyStart(it),
+};
+const BIND = {
+  recognize: bindChoices, cloze: it => it.input === "typing" ? bindTyping() : bindChoices(), conjugate: it => it.input === "typing" ? bindTyping() : bindChoices(),
+  letter: bindChoices, minimal_pair: bindChoices,
+  translate: bindAnswer, dialogue: bindAnswer, register_swap: bindAnswer, dictation: bindTiles,
+  ezafe: bindEzafe, story: bindStory,
+};
+function hintTl(it) { return it.hint_translit ? `<button class="peek" data-peek="${esc(tr(it.hint_translit))}">Need a hint?</button>` : ""; }
+function dialogueCtx(it) {
+  const d = it.dialogue; if (!d) return "";
+  let h = d.scene ? `<div class="scene">${esc(d.scene)}</div>` : "";
+  if (d.previous) h += `<div class="dlg"><div class="line"><b>${esc(d.previous.speaker || "")}</b>${fa(d.previous.farsi)}<small class="mu">${esc(tr(d.previous.translit))} · ${esc(d.previous.english)}</small>${audioButtons(d.previous, d.previous.farsi)}</div>
+    <div class="line me"><b>${esc(d.speaker || "you")}</b><span class="mu">…</span></div></div>`;
+  return h;
+}
+function choiceList(opts, grid = false) {
+  return `<div class="opts${grid ? " grid" : ""}" role="group">${opts.map((o, i) => `<button class="opt" data-val="${esc(o.value)}" aria-pressed="false"><kbd>${i + 1}</kbd>${o.html}</button>`).join("")}</div>`;
+}
+function bindChoices() {
+  document.querySelectorAll("#lc .opt").forEach(b => b.onclick = () => {
+    if (Les.state !== "answer") return; SoundFX.tap();
+    document.querySelectorAll("#lc .opt").forEach(x => x.setAttribute("aria-pressed", x === b)); answerReady(b.dataset.val);
+  });
+}
+function answerArea(it) { return it.input === "typing" ? typingArea() : tileArea(it); }
+function bindAnswer(it) { it.input === "typing" ? bindTyping() : bindTiles(it); }
+
+/* ---- tiles: compound verbs travel as one chunk ---- */
+function chunks(it) {
+  const out = [], seen = {};
+  it.tiles.forEach(t => { if (t.group == null) out.push({text: t.text, cv: false}); else if (!seen[t.group]) { seen[t.group] = {text: t.text, cv: true}; out.push(seen[t.group]); } else seen[t.group].text += " " + t.text; });
+  return out;
+}
+function tileArea(it) {
+  it._chunks = it._chunks || chunks(it);
+  return `<div class="slot" id="slot" aria-label="Your answer"></div><div class="tiles" id="bank">${it._chunks.map((c, i) => `<button class="tile${c.cv ? " cv" : ""}" data-t="${i}" lang="fa">${esc(c.text)}</button>`).join("")}</div>`;
+}
+function bindTiles(it) {
+  const slot = $("#slot"), bank = $("#bank"), picked = [];
+  const sync = () => { slot.innerHTML = picked.map(i => `<button class="tile${it._chunks[i].cv ? " cv" : ""}" data-s="${i}" lang="fa">${esc(it._chunks[i].text)}</button>`).join("");
+    bank.querySelectorAll(".tile").forEach(b => b.classList.toggle("used", picked.includes(+b.dataset.t)));
+    answerReady(picked.length ? picked.map(i => it._chunks[i].text) : null); };
+  bank.onclick = e => { const b = e.target.closest("[data-t]"); if (!b || Les.state !== "answer" || b.classList.contains("used")) return; SoundFX.tap(); picked.push(+b.dataset.t); sync(); };
+  slot.onclick = e => { const b = e.target.closest("[data-s]"); if (!b || Les.state !== "answer") return; SoundFX.tap(); picked.splice(picked.indexOf(+b.dataset.s), 1); sync(); };
+}
+/* ---- typing + Persian keyboard with نیم‌فاصله (ZWNJ) ---- */
+const KEYS = ["ض ص ث ق ف غ ع ه خ ح ج چ", "ش س ی ب ل ا ت ن م ک گ", "ظ ط ز ر ذ د پ و ژ آ ؟"];
+function typingArea() {
+  return `<div class="typing"><input id="typed" lang="fa" dir="rtl" autocomplete="off" spellcheck="false" placeholder="اینجا بنویسید…" aria-label="Your answer in Persian"></div>
+  <div class="kbd" aria-label="Persian keyboard">${KEYS.map(r => `<div>${r.split(" ").map(k => `<button data-k="${k}">${k}</button>`).join("")}</div>`).join("")}
+  <div><button class="wk" data-k="‌" title="Zero-width non-joiner, as in می‌روم">نیم‌فاصله</button><button class="wk" data-k=" ">space</button><button class="wk" data-k="⌫" aria-label="Backspace">⌫</button></div></div>`;
+}
+function bindTyping() {
+  const inp = $("#typed"); setTimeout(() => inp.focus(), 50);
+  inp.oninput = () => answerReady(inp.value.trim() || null);
+  inp.onkeydown = e => { if (e.key === "Enter" && !$("#go").disabled) { e.preventDefault(); e.stopPropagation(); $("#go").click(); } };
+  document.querySelector("#lc .kbd").onclick = e => {
+    const b = e.target.closest("[data-k]"); if (!b || Les.state !== "answer") return; SoundFX.tap();
+    const k = b.dataset.k, s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+    if (k === "⌫") { const from = s === en ? Math.max(0, s - 1) : s; inp.value = inp.value.slice(0, from) + inp.value.slice(en); inp.setSelectionRange(from, from); }
+    else { inp.value = inp.value.slice(0, s) + k + inp.value.slice(en); inp.setSelectionRange(s + k.length, s + k.length); }
+    inp.focus(); answerReady(inp.value.trim() || null);
+  };
+}
+/* ---- ezāfe builder ---- */
+function bindEzafe(it) {
+  const gaps = Array(it.gap_count).fill("none"); const order = ["none", "e", "ye"];
+  answerReady(gaps.slice());
+  document.querySelectorAll("#lc .gap").forEach(b => b.onclick = () => {
+    if (Les.state !== "answer") return; const i = +b.dataset.gap;
+    gaps[i] = order[(order.indexOf(gaps[i]) + 1) % 3];
+    b.className = "gap " + gaps[i]; b.textContent = gaps[i] === "none" ? "·" : "-" + gaps[i]; b.setAttribute("aria-label", `gap ${i + 1}: ${gaps[i]}`);
+    gaps[i] === "none" ? SoundFX.tap() : SoundFX.snap(); answerReady(gaps.slice());
+  });
+}
+
+/* ---- story: branching dialogue ---- */
+function storyStart(it) {
+  it._node = it.start; it._natural = 0; it._choices = 0; it._log = [];
+  return `${header(it, "Story")}<h2 style="margin:4px 0">${esc(it.title)}</h2><div class="scene">${esc(it.context)}</div><div class="dlg" id="storyLog"></div><div id="storyChoices"></div>`;
+}
+function bindStory(it) { setGo("Continue", false, () => {}); storyNode(it); }
+function storyNode(it) {
+  const node = it.nodes.find(n => n.key === it._node);
+  const log = $("#storyLog");
+  log.insertAdjacentHTML("beforeend", `<div class="line"><b>${esc(node.speaker)}</b>${fa(node.farsi)}<small class="mu">${esc(tr(node.translit))}</small> <button class="peek" data-peek="${esc(node.english)}">English</button>${audioButtons(node, node.farsi, {slow: true})}</div>`);
+  if (S.voice && node.audio_url && !node.audio_placeholder) Voice.play(node.audio_url);
+  const box = $("#storyChoices");
+  if (node.end) { box.innerHTML = ""; return storyDone(it); }
+  box.innerHTML = `<div class="kind" style="margin:6px 0">What do you say?</div>` + choiceList(node.choices.map((c, i) => ({value: i, html: `<span style="flex:1">${fa(c.farsi)}<small>${esc(tr(c.translit))}</small></span>`})));
+  box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const c = node.choices[+b.dataset.val]; it._choices++;
+    log.insertAdjacentHTML("beforeend", `<div class="line me"><b>you</b>${fa(c.farsi)}<small class="mu">${esc(c.english)}</small></div>`);
+    box.innerHTML = "";
+    if (c.natural) { it._natural++; SoundFX.correct(it._natural); setFooter("ok", `<h3>${esc(pick(SAY.right))}</h3>${c.feedback ? `<small>${mx(c.feedback)}</small>` : ""}`); }
+    else { SoundFX.hint(); setFooter("hint", `<h3>Hmm, people wouldn't say it quite like that</h3><small>${mx(c.feedback || "")}</small>`); }
+    setGo("Continue", true, () => { setFooter("", ""); setGo("Continue", false, () => {}); it._node = c.next; storyNode(it); });
+    $("#lb").scrollTop = 1e6;
+  });
+  $("#lb").scrollTop = 1e6;
+}
+async function storyDone(it) {
+  let r; try { r = await api("/api/submit", {ref: it.ref, type: "story", register: "spoken", natural: it._natural, choices: it._choices, combo: Les.combo}); } catch (e) { toast(e.message); }
+  if (r) absorbReward(r.reward, r.stats);
+  Les.correct += it._natural; Les.answered += it._choices;
+  SoundFX.complete();
+  setFooter("ok", `<h3>Story finished!</h3><small>${it._natural} of ${it._choices} replies sounded natural.</small>`);
+  Les.state = "feedback"; setGo("Continue", true, () => { Les.i++; next(); });
+}
+
+/* ================================================================ check + feedback */
+async function check() {
+  if (Les.state !== "answer" || Les.answer === null) return;
+  const it = Les.cur; Les.state = "checking"; $("#go").disabled = true;
+  const body = {ref: it.ref, type: it.type, register: it.register || S.register, combo: Les.combo,
+    response_ms: Math.round(performance.now() - Les.t0), is_retry: !!it._retry};
+  if (it.type === "ezafe") body.gaps = Les.answer;
+  else if (Array.isArray(Les.answer)) body.tiles = Les.answer;
+  else if (["recognize", "letter", "minimal_pair"].includes(it.type) || (["cloze", "conjugate"].includes(it.type) && it.input !== "typing")) body.choice = Les.answer;
+  else body.answer = Les.answer;
+  let r;
+  try { r = await api("/api/submit", body); } catch (e) { toast(e.message); Les.state = "answer"; $("#go").disabled = false; return; }
+  Les.state = "feedback"; Les.answered++;
+  const g = r.grade;
+  absorbReward(r.reward, r.stats);
+  markChoices(it, g, r.reveal);
+  if (g.correct) Les.correct++;
+  if (g.correct && !it._retry) Les.firstTry++;
+  const mood = !g.correct ? "bad" : (g.verdict === "typo" || g.verdict === "register_mismatch") ? "hint" : "ok";
+  if (mood === "ok") { SoundFX.correct(Les.combo); bird("hop"); } else if (mood === "hint") { SoundFX.hint(); bird("hop"); } else { SoundFX.wrong(); bird("sad"); }
+  // Whitepaper: a missed item comes back once at the end of the lesson, easier if possible.
+  if (!g.correct && it.retry_on_miss && !it._retry) {
+    const again = {...it, _retry: true, _chunks: undefined};
+    if (again.input === "typing" && again.tiles) again.input = "tiles";
+    Les.items.push(again);
+  }
+  setFooter(mood, feedbackHtml(it, g, r.reveal, mood));
+  setGo("Continue", true, () => { Voice.stop(); Les.i++; next(); });
+  $("#go").focus();
+}
+function markChoices(it, g, rv) {
+  const right = it.type === "recognize" ? rv.english : it.type === "letter" ? String(it.ref.id) : it.type === "minimal_pair" ? it.ref.target : g.expected;
+  document.querySelectorAll("#lc .opt").forEach(b => { if (b.dataset.val === String(right)) b.classList.add("right"); else if (b.getAttribute("aria-pressed") === "true") b.classList.add("wrongpick"); });
+  if (it.type === "ezafe" && rv.ezafe_gaps) document.querySelectorAll("#lc .gap").forEach((b, i) => { const want = rv.ezafe_gaps[i];
+    b.classList.add(b.classList.contains(want) || (want === "none" && !b.classList.contains("e") && !b.classList.contains("ye")) ? "good" : "badg");
+    if (!b.classList.contains("good")) b.textContent = want === "none" ? "·" : "-" + want; });
+}
+function feedbackHtml(it, g, rv, mood) {
+  let title = mood === "ok" ? (Les.combo >= 5 && Les.combo % 5 === 0 ? pick(SAY.combo) : pick(SAY.right)) : mood === "hint" ? pick(g.verdict === "typo" ? SAY.typo : SAY.register) : pick(SAY.wrong);
+  let h = `<h3>${esc(title)}</h3>`;
+  const reg = it.register || S.register;
+  if (it.type === "letter") { const l = rv.letter;
+    h += `<div class="ans">${fa(l.letter)} ${esc(l.name_translit)}: “${esc(tr(l.sound))}”</div><div class="forms">${["isolated", "initial", "medial", "final"].map(p => `<div>${fa(l["form_" + p])}<small>${p}</small></div>`).join("")}</div>` +
+      `<small>${l.example_word ? `${fa(l.example_vowelized || l.example_word)} ${esc(tr(l.example_translit))}: ${esc(l.example_english)}` : ""}${l.connects_left ? "" : " · never joins the next letter"}</small>`;
+    return h; }
+  if (it.type === "minimal_pair") return h + `<div class="ans">${fa(rv.word)} ${esc(tr(rv.translit))}</div><small>${esc(rv.english)} · ${mx(rv.contrast)}</small>`;
+  if (it.type === "recognize") return h + `<div class="ans">${esc(rv.english)}</div><small>${fa(reg === "spoken" ? rv.spoken : rv.formal)} · ${esc(tr(reg === "spoken" ? rv.spoken_translit : rv.formal_translit))}</small>${audioButtons(rv, reg === "spoken" ? rv.spoken : rv.formal)}`;
+  if (it.type === "ezafe") return h + `<div class="ans">${fa(rv.vowelized)}</div><small>${esc(tr(rv.formal_translit))} · ${esc(rv.english)}</small>`;
+  if (g.diff && g.diff.length && mood !== "ok") h += `<div class="ans diff fa" lang="fa" dir="rtl">${g.diff.map(d => `<span class="${d.status}">${esc(d.text)}</span>`).join(" ")}</div><small>Your answer vs. the right one: <span class="diff"><span class="wrong">extra</span> · <span class="missing">missing</span></span></small>`;
+  const main = reg === "spoken" ? rv.spoken : rv.formal, mainTl = reg === "spoken" ? rv.spoken_translit : rv.formal_translit;
+  h += `<div class="ans">${fa(g.expected || main)}</div><small>${esc(tr(mainTl))}${rv.english && it.type !== "conjugate" ? " · " + esc(rv.english) : ""}</small>`;
+  const other = reg === "spoken" ? rv.formal : rv.spoken;
+  if (other && other !== main && it.type !== "conjugate") h += `<small>${reg === "spoken" ? "Formal" : "Spoken"}: ${fa(other)}</small>`;
+  if (it.type === "conjugate") h += `<small>${reg === "spoken" ? "Formal" : "Spoken"}: ${fa(reg === "spoken" ? rv.formal : rv.spoken)} · ${esc(rv.english)}</small>`;
+  if (g.feedback && mood !== "ok" && !(g.diff && g.diff.length)) h += `<small>${mx(g.feedback)}</small>`;
+  if (rv.register_notes && (mood !== "ok" || it.type === "register_swap")) h += `<div class="note">💡 ${mx(rv.register_notes)}</div>`;
+  if (rv.audio_url) h += audioButtons(rv, main);
+  return h;
+}
+function absorbReward(rw, st) {
+  if (!rw) return;
+  Les.combo = rw.combo; Les.bestCombo = Math.max(Les.bestCombo, rw.combo); Les.xp += rw.xp_gained + rw.quest_xp;
+  if (rw.leveled_up) Les.levelUp = rw.level;
+  (rw.quests_completed || []).forEach(q => { Les.quests.push(q); toast(`Quest done: ${q}!`); });
+  if (rw.goal_reached_now) toast("Daily goal reached! Damet garm!");
+  if (st) renderStats(st);
+  setCombo();
+}
+
+/* ================================================================ finish */
+async function finish() {
+  $("#bar i").style.width = "100%";
+  let r = null;
+  if (Les.mode !== "story") { try { r = await api("/api/finish", {correct: Les.firstTry, total: Les.total}); absorbReward(r.reward, r.stats); } catch (e) { toast(e.message); } }
+  const acc = Les.total ? Math.round(Les.firstTry / Les.total * 100) : 100;
+  Les.levelUp ? SoundFX.levelup() : SoundFX.complete(); confetti();
+  const line = acc === 100 ? "Perfect lesson! Pashmâm!" : acc >= 80 ? "Âfarin! That was strong." : acc >= 50 ? "Good work. The ones you missed will come back at the right time." : "Tough one, and you finished it. That's what counts: misses are where learning happens.";
+  $("#lc").innerHTML = `<div class="end"><svg class="mascot hop" viewBox="0 0 200 180"><use href="#pigeon"/></svg><h2>${esc(line)}</h2>
+    ${Les.levelUp ? `<p style="font-size:20px;font-weight:900;color:var(--pm)">Level up! You're level ${Les.levelUp}.</p>` : ""}
+    <div class="kpis"><div class="kpi"><div>XP EARNED</div><b>+${Les.xp}</b></div><div class="kpi tq"><div>FIRST TRY</div><b>${acc}%</b></div><div class="kpi bl"><div>BEST COMBO</div><b>${Les.bestCombo}×</b></div></div>
+    ${Les.quests.length ? `<p><b>Quests done:</b> ${Les.quests.map(esc).join(", ")}</p>` : ""}</div>`;
+  setFooter("", ""); Les.state = "done"; setGo("Continue", true, closeLesson);
+}
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("#cf"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#0fa3a3", "#e5383b", "#ffb703", "#2f7ae5", "#8a52d6"];
+  const P = Array.from({length: 120}, () => ({x: Math.random() * c.width, y: -20 - Math.random() * c.height * .4, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6.3, s: 6 + Math.random() * 6, c: pick(cols)}));
+  let n = 0; (function f() { x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .06; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (++n < 150) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })();
+}
+
+/* ================================================================ keyboard */
+document.addEventListener("keydown", e => {
+  if (!$("#L").classList.contains("on")) return;
+  if (e.target.id === "typed") return;
+  if (e.key === "Enter" && !$("#go").disabled) { e.preventDefault(); $("#go").click(); return; }
+  if (e.key === "Escape") { $("#x").click(); return; }
+  if (/^[1-9]$/.test(e.key) && Les.state === "answer") { const o = document.querySelectorAll("#lc .opt")[+e.key - 1]; if (o) o.click(); }
+});
+
+syncToggles();
+loadHome();
+</script>
+</body>
+</html>
